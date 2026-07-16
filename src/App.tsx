@@ -8,6 +8,7 @@ import ItemAtlasUploader from './components/ItemAtlasUploader';
 import ItemAtlasViewer from './components/ItemAtlasViewer';
 import { ChapterList } from './components/ChapterList';
 import { ToastContainer, type ToastType } from './components/Toast';
+import { useI18n, type Locale } from './i18n';
 
 interface ImportProgress {
   current: number;
@@ -27,6 +28,7 @@ function generateCollectionId(prefix: string, name: string, timestamp?: number):
  * 主应用组件
  */
 function App() {
+  const { locale, setLocale, t } = useI18n();
   // 章节集合列表（支持多个文件夹和单文件导入）
   const [collections, setCollections] = useState<ChapterCollection[]>([]);
   // 当前激活的章节索引（全局索引，跨越所有集合）
@@ -170,7 +172,7 @@ function App() {
       }
 
       if (newChapters.length === 0) {
-        showToast('未找到有效的 .snbt 文件', 'warning');
+        showToast(t('import.noValidFiles'), 'warning');
         return;
       }
 
@@ -199,19 +201,19 @@ function App() {
             return collection;
           })
         );
-        showToast(`已更新 ${newChapters.length} 个章节文件`, 'success');
+        showToast(t('import.updatedChapterFiles', { count: newChapters.length }), 'success');
       } else {
         // 新导入：创建新的集合
         const collectionId = generateCollectionId('file', newChapters[0].name);
         const newCollection: import('./types').SingleFileCollection = {
           id: collectionId,
-          title: newChapters.length === 1 ? newChapters[0].name.replace(/\.snbt$/, '') : `导入的文件 (${newChapters.length} 个)`,
+          title: newChapters.length === 1 ? newChapters[0].name.replace(/\.snbt$/, '') : t('import.importedFilesTitle', { count: newChapters.length }),
           chapters: newChapters,
           importedAt: Date.now(),
           sourceType: 'file',
         };
         setCollections((prev) => [...prev, newCollection]);
-        showToast(`成功导入 ${newChapters.length} 个章节文件`, 'success');
+        showToast(t('import.importedChapterFiles', { count: newChapters.length }), 'success');
       }
 
       // 如果之前没有激活的章节，激活第一个新导入的章节
@@ -223,13 +225,13 @@ function App() {
       // 打开章节列表侧边栏
       setShowChapterList(true);
     } catch (error) {
-      showToast(`文件加载失败：${error}`, 'error');
+      showToast(t('import.fileLoadFailed', { error: String(error) }), 'error');
     }
 
     // 重置 input 以允许重复选择同一文件
     event.target.value = '';
     setShowImportDropdown(false);
-  }, [collections, activeChapterIndex, showToast]);
+  }, [collections, activeChapterIndex, showToast, t]);
 
   // 处理文件夹导入
   // 文件夹导入的章节以集合形式管理，支持文件夹级别的重复检测和覆盖
@@ -239,7 +241,7 @@ function App() {
 
     try {
       // 文件夹导入模式
-      setImportProgress({ current: 0, total: files.length, fileName: '验证文件夹结构...' });
+      setImportProgress({ current: 0, total: files.length, fileName: t('import.validatingFolder') });
 
       const result = await importFTBQFolder(files, (current, total, fileName) => {
         setImportProgress({ current, total, fileName });
@@ -264,8 +266,8 @@ function App() {
         // 获取文件夹名称（从文件路径推断）
         const folderName =
           newChapters.length > 0
-            ? newChapters[0].file.webkitRelativePath?.split('/')[0] || '未命名文件夹'
-            : '未命名文件夹';
+            ? newChapters[0].file.webkitRelativePath?.split('/')[0] || t('import.unnamedFolder')
+            : t('import.unnamedFolder');
 
         // 使用 questBookData.title 作为集合标题（如果有）
         const collectionTitle = result.data?.title || folderName;
@@ -305,7 +307,7 @@ function App() {
               return collection;
             })
           );
-          showToast(`已更新文件夹 "${collectionTitle}"，共 ${newChapters.length} 个章节`, 'success');
+          showToast(t('import.updatedFolder', { title: collectionTitle, count: newChapters.length }), 'success');
         } else {
           // 新导入：创建新的集合
           const collectionId = generateCollectionId('folder', collectionTitle);
@@ -319,7 +321,7 @@ function App() {
             sourceType: 'folder',
           };
           setCollections((prev) => [...prev, newCollection]);
-          showToast(`成功导入文件夹 "${collectionTitle}"，共 ${newChapters.length} 个章节`, 'success');
+          showToast(t('import.importedFolder', { title: collectionTitle, count: newChapters.length }), 'success');
         }
 
         // 如果之前没有激活的章节，激活第一个
@@ -331,16 +333,16 @@ function App() {
         // 打开章节列表侧边栏
         setShowChapterList(true);
       } else if (!result.success) {
-        showToast(`导入失败：${result.error || '未知错误'}`, 'error');
+        showToast(t('import.failed', { error: result.error || t('common.unknownError') }), 'error');
       }
     } catch (error) {
-      showToast(`文件夹加载失败：${error}`, 'error');
+      showToast(t('import.folderLoadFailed', { error: String(error) }), 'error');
     }
 
     // 重置 input 以允许重复选择同一文件夹
     event.target.value = '';
     setShowImportDropdown(false);
-  }, [collections, activeChapterIndex, showToast]);
+  }, [collections, activeChapterIndex, showToast, t]);
 
   // 处理文件导出 - 保存当前激活的章节
   const handleFileExport = useCallback(() => {
@@ -533,9 +535,9 @@ function App() {
               <button
                 onClick={toggleImportDropdown}
                 className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-1.5 px-3 rounded text-sm flex items-center gap-1"
-                title="导入 SNBT 文件或文件夹"
+                title={t('toolbar.importTitle')}
               >
-                📂 打开
+                📂 {t('toolbar.open')}
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -553,13 +555,13 @@ function App() {
                       onClick={triggerFileSelect}
                       className="w-full px-3 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 flex items-center gap-2"
                     >
-                      📄 打开文件
+                      📄 {t('toolbar.openFiles')}
                     </button>
                     <button
                       onClick={triggerFolderSelect}
                       className="w-full px-3 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 flex items-center gap-2"
                     >
-                      📁 打开文件夹
+                      📁 {t('toolbar.openFolder')}
                     </button>
                   </div>
                 </>
@@ -571,22 +573,33 @@ function App() {
               onClick={handleFileExport}
               disabled={!activeChapter}
               className="bg-green-500 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-1.5 px-3 rounded text-sm flex items-center gap-1"
-              title="保存当前章节"
+              title={t('toolbar.saveTitle')}
             >
-              💾 保存
+              💾 {t('toolbar.save')}
             </button>
           </div>
 
           {/* 右侧：功能按钮 */}
           <div className="flex items-center gap-1.5 ml-auto">
+            <label className="sr-only" htmlFor="locale-select">{t('language.label')}</label>
+            <select
+              id="locale-select"
+              value={locale}
+              onChange={(event) => setLocale(event.target.value as Locale)}
+              title={t('language.label')}
+              className="h-8 max-w-28 rounded border border-gray-300 bg-white px-2 text-sm text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
+            >
+              <option value="en">{t('language.en')}</option>
+              <option value="zh-CN">{t('language.zh-CN')}</option>
+            </select>
             {/* 章节列表切换按钮 */}
             {allChapters.length > 0 && (
               <button
                 onClick={toggleChapterList}
                 className={`px-3 py-1.5 text-sm rounded flex-shrink-0 ${showChapterList ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'}`}
-                title="章节列表"
+                title={t('toolbar.chapterListTitle')}
               >
-                📑 章节 ({allChapters.length})
+                📑 {t('toolbar.chapters', { count: allChapters.length })}
               </button>
             )}
 
@@ -597,9 +610,9 @@ function App() {
             <button
               onClick={() => setShowAtlasViewer(!showAtlasViewer)}
               className={`px-3 py-1.5 text-sm rounded flex-shrink-0 ${showAtlasViewer ? 'bg-indigo-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'}`}
-              title="查看已加载的物品贴图"
+              title={t('toolbar.atlasTitle')}
             >
-              📖 物品图鉴
+              📖 {t('toolbar.atlas')}
             </button>
           </div>
         </header>
@@ -611,7 +624,7 @@ function App() {
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
               <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl">
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
-                  📁 正在导入文件夹...
+                  📁 {t('import.inProgress')}
                 </h3>
                 <div className="space-y-3">
                   <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 overflow-hidden">
@@ -633,7 +646,7 @@ function App() {
             <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
               <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4 shadow-xl max-h-[80vh] overflow-y-auto">
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white mb-4">
-                  {importResult.success ? '✅ 导入完成' : '❌ 导入失败'}
+                  {importResult.success ? `✅ ${t('import.completed')}` : `❌ ${t('import.failedTitle')}`}
                 </h3>
                 {importResult.error && !importResult.success && (
                   <div className="mb-4 p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-700 rounded text-red-700 dark:text-red-300 text-sm">
@@ -642,31 +655,31 @@ function App() {
                 )}
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                    <span>成功导入:</span>
-                    <span className="text-green-600 dark:text-green-400">{importResult.successCount} 个章节</span>
+                    <span>{t('import.successful')}</span>
+                    <span className="text-green-600 dark:text-green-400">{t('import.chapterCount', { count: importResult.successCount })}</span>
                   </div>
                   <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                    <span>导入失败:</span>
+                    <span>{t('import.failedFiles')}</span>
                     <span className={importResult.failCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}>
-                      {importResult.failCount} 个文件
+                      {t('import.fileCount', { count: importResult.failCount })}
                     </span>
                   </div>
                   {importResult.data && (
                     <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                      <span>全局配置:</span>
+                      <span>{t('import.globalConfig')}</span>
                       <span className="text-blue-600 dark:text-blue-400">✓ data.snbt</span>
                     </div>
                   )}
                   {importResult.chapterGroups && (
                     <div className="flex justify-between text-gray-700 dark:text-gray-300">
-                      <span>章节分组:</span>
+                      <span>{t('import.chapterGroups')}</span>
                       <span className="text-blue-600 dark:text-blue-400">✓ chapter_groups.snbt</span>
                     </div>
                   )}
                   {importResult.failedFiles.length > 0 && (
                     <details className="mt-4">
                       <summary className="cursor-pointer text-red-600 dark:text-red-400 hover:underline">
-                        查看失败详情 ({importResult.failedFiles.length})
+                        {t('import.failureDetails', { count: importResult.failedFiles.length })}
                       </summary>
                       <ul className="mt-2 space-y-1 text-xs text-red-500 dark:text-red-400 max-h-32 overflow-y-auto">
                         {importResult.failedFiles.map((failed, idx) => (
@@ -686,7 +699,7 @@ function App() {
                     }}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
                   >
-                    确定
+                    {t('common.confirm')}
                   </button>
                 </div>
               </div>
@@ -721,9 +734,9 @@ function App() {
             <div className="w-full h-full flex items-center justify-center text-gray-500 dark:text-gray-400">
               <div className="text-center">
                 <p className="text-2xl mb-4">📖</p>
-                <p>点击"打开文件"加载 SNBT 任务文件</p>
-                <p className="text-sm mt-2">支持单个或多个 .snbt 章节文件</p>
-                <p className="text-sm mt-2">或点击"打开文件夹"加载整个 FTBQ 任务书</p>
+                <p>{t('empty.openPrompt')}</p>
+                <p className="text-sm mt-2">{t('empty.fileSupport')}</p>
+                <p className="text-sm mt-2">{t('empty.folderPrompt')}</p>
               </div>
             </div>
           )}

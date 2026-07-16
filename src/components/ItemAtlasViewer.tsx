@@ -3,10 +3,12 @@ import { useItemAtlas } from '../context/ItemAtlasContext';
 import { parseItemId } from '../utils/itemAtlas';
 import PixelImage from './PixelImage';
 import ItemDetailModal, { type ItemDetailData } from './ItemDetailModal';
+import { useI18n } from '../i18n';
 
 const ITEMS_PER_PAGE = 50;
 
 export default function ItemAtlasViewer() {
+  const { t } = useI18n();
   const { itemMap, itemNames, itemSources, clearAtlas } = useItemAtlas();
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
@@ -74,19 +76,19 @@ export default function ItemAtlasViewer() {
   const groupedItems = useMemo(() => {
     const groups: Record<string, typeof filteredItems> = {};
     filteredItems.forEach((item) => {
-      const namespace = item.parsedId.split(':')[0] || 'unknown';
+      const namespace = item.parsedId.split(':')[0] || t('atlas.unknown');
       if (!groups[namespace]) groups[namespace] = [];
       groups[namespace].push(item);
     });
     return groups;
-  }, [filteredItems]);
+  }, [filteredItems, t]);
 
   if (Object.keys(itemMap).length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-500 dark:text-gray-400">
         <p className="text-4xl mb-4">📭</p>
-        <p>还没有加载任何物品贴图</p>
-        <p className="text-sm mt-2">点击顶部工具栏的"🗂️ 加载物品贴图"按钮来选择 mod jar 文件</p>
+        <p>{t('atlas.empty')}</p>
+        <p className="text-sm mt-2">{t('atlas.emptyHelp')}</p>
       </div>
     );
   }
@@ -97,13 +99,13 @@ export default function ItemAtlasViewer() {
       <div className="p-4 bg-white dark:bg-gray-800 border-b border-gray-300 dark:border-gray-700">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-gray-800 dark:text-white">
-            物品贴图浏览器 ({Object.keys(itemMap).length} 个贴图，{Object.keys(itemNames).length} 个名称)
+            {t('atlas.title', { items: Object.keys(itemMap).length, names: Object.keys(itemNames).length })}
           </h2>
           <button
             onClick={clearAtlas}
             className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 text-sm"
           >
-            清除所有贴图
+            {t('atlas.clearAll')}
           </button>
         </div>
 
@@ -111,7 +113,7 @@ export default function ItemAtlasViewer() {
           {/* 搜索框 */}
           <input
             type="text"
-            placeholder="搜索物品 ID 或名称..."
+            placeholder={t('atlas.search')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-800 dark:text-white"
@@ -122,14 +124,16 @@ export default function ItemAtlasViewer() {
             <button
               onClick={() => setViewMode('grid')}
               className={`px-3 py-2 ${viewMode === 'grid' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}
-              title="网格视图"
+              title={t('atlas.gridView')}
+              aria-label={t('atlas.gridView')}
             >
               ⊞
             </button>
             <button
               onClick={() => setViewMode('list')}
               className={`px-3 py-2 ${viewMode === 'list' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}
-              title="列表视图"
+              title={t('atlas.listView')}
+              aria-label={t('atlas.listView')}
             >
               ☰
             </button>
@@ -138,7 +142,7 @@ export default function ItemAtlasViewer() {
 
         {searchTerm && (
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-            找到 {filteredItems.length} 个匹配的物品
+            {t('atlas.matches', { count: filteredItems.length })}
           </p>
         )}
 
@@ -150,17 +154,17 @@ export default function ItemAtlasViewer() {
               disabled={currentPage === 1}
               className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
-              ← 上一页
+              {t('atlas.previous')}
             </button>
             <span className="text-sm text-gray-600 dark:text-gray-400">
-              第 {currentPage} 页 / 共 {totalPages} 页 ({filteredItems.length} 个物品)
+              {t('atlas.page', { current: currentPage, total: totalPages, count: filteredItems.length })}
             </span>
             <button
               onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
               disabled={currentPage === totalPages}
               className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-sm"
             >
-              下一页 →
+              {t('atlas.next')}
             </button>
           </div>
         )}
@@ -207,7 +211,7 @@ export default function ItemAtlasViewer() {
             <div className="w-72 flex-shrink-0 flex flex-col border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800">
               <div className="p-3 border-b border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
                 <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
-                  物品列表 ({filteredItems.length})
+                  {t('atlas.itemList', { count: filteredItems.length })}
                 </h3>
               </div>
               <div className="flex-1 overflow-y-auto">
@@ -257,7 +261,7 @@ export default function ItemAtlasViewer() {
                   <div className="p-4 border-b border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700">
                     <h3 className="text-lg font-bold text-gray-800 dark:text-white">{selectedListItem.label}</h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                      命名空间：{selectedListItem.parsedId.split(':')[0] || 'unknown'}
+                      {t('atlas.namespace', { namespace: selectedListItem.parsedId.split(':')[0] || t('atlas.unknown') })}
                     </p>
                   </div>
 
@@ -278,19 +282,19 @@ export default function ItemAtlasViewer() {
                     {/* 物品信息 */}
                     <div className="space-y-4 max-w-md mx-auto">
                       <div>
-                        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">物品名称</label>
+                        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.itemName')}</label>
                         <p className="text-base font-semibold text-gray-800 dark:text-white">{selectedListItem.label}</p>
                       </div>
 
                       <div>
-                        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">物品 ID</label>
+                        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.itemId')}</label>
                         <code className="text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded block">
                           {selectedListItem.parsedId}
                         </code>
                       </div>
 
                       <div>
-                        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">完整 ID</label>
+                        <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.fullId')}</label>
                         <code className="text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded block break-all">
                           {selectedListItem.id}
                         </code>
@@ -299,14 +303,14 @@ export default function ItemAtlasViewer() {
                       {selectedListItem.sourceJar && (
                         <>
                           <div>
-                            <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">来源 JAR</label>
+                            <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.sourceJar')}</label>
                             <p className="text-sm text-gray-700 dark:text-gray-300" title={selectedListItem.sourceJar}>
                               {selectedListItem.sourceJar}
                             </p>
                           </div>
 
                           <div>
-                            <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">贴图路径</label>
+                            <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.texturePath')}</label>
                             <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded block break-all">
                               {selectedListItem.sourcePath}
                             </code>
@@ -314,7 +318,7 @@ export default function ItemAtlasViewer() {
 
                           {selectedListItem.textureJsonPath && (
                             <div>
-                              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">纹理 JSON</label>
+                              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.textureJson')}</label>
                               <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded block break-all">
                                 {selectedListItem.textureJsonPath}
                               </code>
@@ -323,13 +327,13 @@ export default function ItemAtlasViewer() {
 
                           {selectedListItem.jsonPath && (
                             <div>
-                              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">JSON 来源</label>
+                              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase block mb-1">{t('atlas.jsonSource')}</label>
                               <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded block break-all">
                                 {selectedListItem.jsonPath}
                               </code>
                               {selectedListItem.jsonKey && (
                                 <code className="text-xs text-gray-500 dark:text-gray-500 block mt-1">
-                                  键：{selectedListItem.jsonKey}
+                                  {t('atlas.key', { key: selectedListItem.jsonKey })}
                                 </code>
                               )}
                             </div>
@@ -345,7 +349,7 @@ export default function ItemAtlasViewer() {
                       onClick={() => { setSelectedItem(selectedListItem); setShowModal(true); }}
                       className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium transition-colors"
                     >
-                      查看大图
+                      {t('atlas.viewLarge')}
                     </button>
                   </div>
                 </>
@@ -353,7 +357,7 @@ export default function ItemAtlasViewer() {
                 <div className="flex-1 flex items-center justify-center text-gray-500 dark:text-gray-400">
                   <div className="text-center">
                     <p className="text-5xl mb-4">📦</p>
-                    <p className="text-lg">点击左侧物品查看详情</p>
+                    <p className="text-lg">{t('atlas.selectHelp')}</p>
                   </div>
                 </div>
               )}
@@ -364,7 +368,7 @@ export default function ItemAtlasViewer() {
         {filteredItems.length === 0 && searchTerm && (
           <div className="text-center py-12 text-gray-500 dark:text-gray-400">
             <p className="text-4xl mb-2">🔍</p>
-            <p>没有找到匹配 "{searchTerm}" 的物品</p>
+            <p>{t('atlas.noMatch', { term: searchTerm })}</p>
           </div>
         )}
       </div>

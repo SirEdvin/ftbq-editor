@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Quest, QuestTask, QuestReward } from '../types';
 import { useItemAtlas } from '../context/ItemAtlasContext';
 import Chevron from './icons/Chevron';
+import { useI18n, type MessageKey } from '../i18n';
 
 interface QuestEditorProps {
   quest: Quest | null;
@@ -43,6 +44,7 @@ function ItemIdInput({ value, onChange, placeholder, className }: ItemIdInputPro
  * 允许编辑任务的各项属性
  */
 export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
+  const { t } = useI18n();
   const { itemNames } = useItemAtlas();
   const [formData, setFormData] = useState<Quest | null>(null);
   const [displayLabel, setDisplayLabel] = useState<string>('');
@@ -118,12 +120,12 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
     }
 
     if (firstTask?.type === 'checkmark') {
-      setDisplayLabel('Checkmark');
+      setDisplayLabel(t('type.checkmark'));
       return;
     }
 
-    setDisplayLabel('Untitled');
-  }, [quest, itemNames]);
+    setDisplayLabel(t('quest.untitled'));
+  }, [quest, itemNames, t]);
 
   // 处理鼠标移动 - 调整面板宽度
   const handleMouseMove = useCallback((e: MouseEvent) => {
@@ -221,21 +223,13 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
     return JSON.stringify(item);
   };
 
-  // 获取类型的中文显示
   const getTypeDisplay = (type: string) => {
-    const typeMap: Record<string, string> = {
-      item: '物品',
-      fluid: '流体',
-      energy: '能量',
-      xp: '经验',
-      kill: '击杀',
-      location: '位置',
-      checkmark: '标记',
-      advancement: '进度',
-      choice: '自选',
-      loot: '战利品',
+    const typeMap: Record<string, MessageKey> = {
+      item: 'type.item', fluid: 'type.fluid', energy: 'type.energy', xp: 'type.xp',
+      kill: 'type.kill', location: 'type.location', checkmark: 'type.checkmark',
+      advancement: 'type.advancement', choice: 'type.choice', loot: 'type.loot',
     };
-    return typeMap[type] || type;
+    return typeMap[type] ? t(typeMap[type]) : type;
   };
 
   // 获取物品的背景色（根据类型）
@@ -329,13 +323,14 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
       <div
         className="absolute left-0 top-0 bottom-0 w-1 cursor-col-resize hover:bg-blue-500/50 transition-colors z-50"
         onMouseDown={handleResizeStart}
-        title="拖动调整宽度"
+        title={t('editor.resize')}
       />
 
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-lg font-bold text-gray-800 dark:text-white">编辑任务</h2>
+        <h2 className="text-lg font-bold text-gray-800 dark:text-white">{t('editor.title')}</h2>
         <button
           onClick={onClose}
+          aria-label={t('common.close')}
           className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white"
         >
           ✕
@@ -346,17 +341,17 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
         {/* 解析后的显示名称（只读） */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            显示名称
+            {t('editor.displayName')}
           </label>
           <input
             type="text"
             value={displayLabel}
             disabled
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400"
-            title="根据任务、task 或物品自动生成的显示名称"
+            title={t('editor.displayNameTitle')}
           />
           <p className="text-xs text-gray-400 mt-1">
-            根据优先级自动生成：任务标题 → task 标题 → jar 物品名 → 物品 ID → Checkmark → Untitled
+            {t('editor.displayNameHelp')}
           </p>
         </div>
 
@@ -376,65 +371,65 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
         {/* 标题 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            标题
+            {t('editor.questTitle')}
           </label>
           <input
             type="text"
             value={formData.title || ''}
             onChange={(e) => handleChange('title', e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            placeholder="输入任务标题"
+            placeholder={t('editor.questTitlePlaceholder')}
           />
         </div>
 
         {/* 副标题 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            副标题
+            {t('editor.subtitle')}
           </label>
           <input
             type="text"
             value={formData.subtitle || ''}
             onChange={(e) => handleChange('subtitle', e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            placeholder="输入副标题"
+            placeholder={t('editor.subtitlePlaceholder')}
           />
         </div>
 
         {/* 描述 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            描述
+            {t('editor.description')}
           </label>
           <textarea
             value={getDescriDisplayValue()}
             onChange={(e) => handleDescriptionChange(e.target.value)}
             rows={4}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            placeholder="输入任务描述（支持多行）"
+            placeholder={t('editor.descriptionPlaceholder')}
           />
           <p className="text-xs text-gray-400 mt-1">
-            当前格式：{typeof formData.description === 'string' ? '单行文本' : '多行数组'}
+            {t('editor.currentFormat', { format: t(typeof formData.description === 'string' ? 'editor.singleLine' : 'editor.multiline') })}
           </p>
         </div>
 
         {/* 图标 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            图标
+            {t('editor.icon')}
           </label>
           <input
             type="text"
             value={formData.icon || ''}
             onChange={(e) => handleChange('icon', e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
-            placeholder="输入图标路径"
+            placeholder={t('editor.iconPlaceholder')}
           />
           {formData.icon && (
             <div className="mt-2">
               <img
                 src={formData.icon}
-                alt="preview"
+                alt={t('editor.iconPreview')}
                 className="w-12 h-12 border border-gray-300 rounded"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"><rect fill="gray" width="100%" height="100%"/></svg>';
@@ -453,8 +448,8 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
         >
           <span className="w-4 flex items-center justify-center"><Chevron expanded={expandedRegions.has('tasks')} className="w-4 h-4 text-gray-500" /></span>
           <span className="text-base">📋</span>
-          <span className="text-sm font-semibold text-indigo-900 dark:text-indigo-200 flex-1 text-left">目标</span>
-          <span className="text-xs text-indigo-600 dark:text-indigo-400">{formData.tasks?.length || 0} 项</span>
+          <span className="text-sm font-semibold text-indigo-900 dark:text-indigo-200 flex-1 text-left">{t('editor.objectives')}</span>
+          <span className="text-xs text-indigo-600 dark:text-indigo-400">{t('editor.entryCount', { count: formData.tasks?.length || 0 })}</span>
         </button>
 
         {expandedRegions.has('tasks') && (
@@ -464,13 +459,13 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
               <ItemIdInput
                 value={newTaskItemId}
                 onChange={setNewTaskItemId}
-                placeholder="输入物品 ID 后按 + 添加"
+                placeholder={t('editor.addItemPlaceholder')}
                 className="flex-1 px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
               />
               <button
                 onClick={handleAddTask}
                 className="px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium rounded transition-colors"
-                title="添加目标"
+                title={t('editor.addObjective')}
               >
                 +
               </button>
@@ -497,7 +492,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     <button
                       onClick={(e) => { e.stopPropagation(); handleRemoveTask(index); }}
                       className="ml-1 p-1 hover:bg-red-500 hover:text-white rounded transition-colors text-gray-400"
-                      title="删除"
+                      title={t('common.delete')}
                     >
                       ✕
                     </button>
@@ -509,7 +504,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {/* 物品 ID */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          物品 ID
+                           {t('editor.itemId')}
                         </label>
                         <ItemIdInput
                           value={typeof task.item === 'string' ? task.item : (task.item as any)?.id || ''}
@@ -521,7 +516,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {/* 数量 */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          数量
+                           {t('editor.quantity')}
                         </label>
                         <input
                           type="number"
@@ -534,35 +529,35 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {/* 任务类型 */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          任务类型
+                           {t('editor.taskType')}
                         </label>
                         <select
                           value={task.type || 'item'}
                           onChange={(e) => handleUpdateTask(index, 'type', e.target.value)}
                           className="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
                         >
-                          <option value="item">物品 (item)</option>
-                          <option value="fluid">流体 (fluid)</option>
-                          <option value="energy">能量 (energy)</option>
-                          <option value="xp">经验 (xp)</option>
-                          <option value="kill">击杀 (kill)</option>
-                          <option value="location">位置 (location)</option>
-                          <option value="checkmark">标记 (checkmark)</option>
-                          <option value="advancement">进度 (advancement)</option>
+                          <option value="item">{t('type.item')} (item)</option>
+                          <option value="fluid">{t('type.fluid')} (fluid)</option>
+                          <option value="energy">{t('type.energy')} (energy)</option>
+                          <option value="xp">{t('type.xp')} (xp)</option>
+                          <option value="kill">{t('type.kill')} (kill)</option>
+                          <option value="location">{t('type.location')} (location)</option>
+                          <option value="checkmark">{t('type.checkmark')} (checkmark)</option>
+                          <option value="advancement">{t('type.advancement')} (advancement)</option>
                         </select>
                       </div>
 
                       {/* 描述 */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          描述
+                           {t('editor.description')}
                         </label>
                         <input
                           type="text"
                           value={task.description || ''}
                           onChange={(e) => handleUpdateTask(index, 'description', e.target.value)}
                           className="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
-                          placeholder="可选"
+                           placeholder={t('common.optional')}
                         />
                       </div>
                     </div>
@@ -570,7 +565,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                 </div>
               ))
             ) : (
-              <div className="text-sm text-gray-500 text-center py-4">暂无目标</div>
+              <div className="text-sm text-gray-500 text-center py-4">{t('editor.noObjectives')}</div>
             )}
           </div>
         )}
@@ -584,8 +579,8 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
         >
           <span className="w-4 flex items-center justify-center"><Chevron expanded={expandedRegions.has('rewards')} className="w-4 h-4 text-gray-500" /></span>
           <span className="text-base">🎁</span>
-          <span className="text-sm font-semibold text-green-900 dark:text-green-200 flex-1 text-left">奖励</span>
-          <span className="text-xs text-green-600 dark:text-green-400">{formData.rewards?.length || 0} 项</span>
+          <span className="text-sm font-semibold text-green-900 dark:text-green-200 flex-1 text-left">{t('editor.rewards')}</span>
+          <span className="text-xs text-green-600 dark:text-green-400">{t('editor.entryCount', { count: formData.rewards?.length || 0 })}</span>
         </button>
 
         {expandedRegions.has('rewards') && (
@@ -595,13 +590,13 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
               <ItemIdInput
                 value={newRewardItemId}
                 onChange={setNewRewardItemId}
-                placeholder="输入物品 ID 后按 + 添加"
+                placeholder={t('editor.addItemPlaceholder')}
                 className="flex-1 px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
               />
               <button
                 onClick={handleAddReward}
                 className="px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-sm font-medium rounded transition-colors"
-                title="添加奖励"
+                title={t('editor.addReward')}
               >
                 +
               </button>
@@ -628,7 +623,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     <button
                       onClick={(e) => { e.stopPropagation(); handleRemoveReward(index); }}
                       className="ml-1 p-1 hover:bg-red-500 hover:text-white rounded transition-colors text-gray-400"
-                      title="删除"
+                      title={t('common.delete')}
                     >
                       ✕
                     </button>
@@ -640,7 +635,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {/* 物品 ID */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          物品 ID
+                           {t('editor.itemId')}
                         </label>
                         <ItemIdInput
                           value={typeof reward.item === 'string' ? reward.item : (reward.item as any)?.id || ''}
@@ -652,7 +647,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {/* 数量 */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          数量
+                           {t('editor.quantity')}
                         </label>
                         <input
                           type="number"
@@ -665,19 +660,19 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {/* 奖励类型 */}
                       <div>
                         <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                          奖励类型
+                           {t('editor.rewardType')}
                         </label>
                         <select
                           value={reward.type || 'item'}
                           onChange={(e) => handleUpdateReward(index, 'type', e.target.value)}
                           className="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
                         >
-                          <option value="item">物品 (item)</option>
-                          <option value="fluid">流体 (fluid)</option>
-                          <option value="energy">能量 (energy)</option>
-                          <option value="xp">经验 (xp)</option>
-                          <option value="choice">自选 (choice)</option>
-                          <option value="loot">战利品 (loot)</option>
+                          <option value="item">{t('type.item')} (item)</option>
+                          <option value="fluid">{t('type.fluid')} (fluid)</option>
+                          <option value="energy">{t('type.energy')} (energy)</option>
+                          <option value="xp">{t('type.xp')} (xp)</option>
+                          <option value="choice">{t('type.choice')} (choice)</option>
+                          <option value="loot">{t('type.loot')} (loot)</option>
                         </select>
                       </div>
 
@@ -685,7 +680,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                       {reward.description && (
                         <div>
                           <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                            描述
+                             {t('editor.description')}
                           </label>
                           <input
                             type="text"
@@ -700,7 +695,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                 </div>
               ))
             ) : (
-              <div className="text-sm text-gray-500 text-center py-4">暂无奖励</div>
+              <div className="text-sm text-gray-500 text-center py-4">{t('editor.noRewards')}</div>
             )}
           </div>
         )}
@@ -714,7 +709,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
         >
           <span className="w-4 flex items-center justify-center"><Chevron expanded={expandedRegions.has('properties')} className="w-4 h-4 text-gray-500" /></span>
           <span className="text-base">⚙️</span>
-          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-1 text-left">属性</span>
+          <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex-1 text-left">{t('editor.properties')}</span>
         </button>
 
         {expandedRegions.has('properties') && (
@@ -722,7 +717,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
             {/* 坐标 */}
             <div>
               <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                坐标 (游戏内坐标)
+                {t('editor.coordinates')}
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -752,7 +747,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                  尺寸 (直径，游戏单位)
+                   {t('editor.size')}
                 </label>
                 <input
                   type="number"
@@ -764,20 +759,20 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
               </div>
               <div>
                 <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                  形状
+                   {t('editor.shape')}
                 </label>
                 <select
                   value={formData.shape || 'circle'}
                   onChange={(e) => handleChange('shape', e.target.value)}
                   className="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
                 >
-                  <option value="circle">圆形 (circle)</option>
-                  <option value="hexagon">六边形 (hexagon)</option>
-                  <option value="gear">齿轮形 (gear)</option>
-                  <option value="diamond">菱形 (diamond)</option>
-                  <option value="pentagon">五边形 (pentagon)</option>
-                  <option value="octagon">八边形 (octagon)</option>
-                  <option value="none">无 (none)</option>
+                  <option value="circle">{t('shape.circle')} (circle)</option>
+                  <option value="hexagon">{t('shape.hexagon')} (hexagon)</option>
+                  <option value="gear">{t('shape.gear')} (gear)</option>
+                  <option value="diamond">{t('shape.diamond')} (diamond)</option>
+                  <option value="pentagon">{t('shape.pentagon')} (pentagon)</option>
+                  <option value="octagon">{t('shape.octagon')} (octagon)</option>
+                  <option value="none">{t('shape.none')} (none)</option>
                 </select>
               </div>
             </div>
@@ -785,7 +780,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
             {/* 依赖 */}
             <div>
               <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                依赖 (ID 列表，逗号分隔)
+                {t('editor.dependencies')}
               </label>
               <input
                 type="text"
@@ -800,14 +795,14 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                   )
                 }
                 className="w-full px-2 py-1.5 border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm"
-                placeholder="依赖的任务 ID，用逗号分隔"
+                placeholder={t('editor.dependenciesPlaceholder')}
               />
             </div>
 
             {/* 隐藏状态 */}
             <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
               <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">
-                隐藏状态
+                {t('editor.visibility')}
               </label>
               <div className="space-y-2">
                 <label className="flex items-center gap-2 text-sm">
@@ -817,7 +812,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     onChange={(e) => handleChange('invisible', e.target.checked)}
                     className="rounded border-gray-300 dark:border-gray-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">不可见 (invisible)</span>
+                  <span className="text-gray-700 dark:text-gray-300">{t('editor.invisible')}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -826,7 +821,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     onChange={(e) => handleChange('hide_until_deps_complete', e.target.checked)}
                     className="rounded border-gray-300 dark:border-gray-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">前置完成后可见</span>
+                  <span className="text-gray-700 dark:text-gray-300">{t('editor.visibleAfterComplete')}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -835,7 +830,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     onChange={(e) => handleChange('hide_until_deps_visible', e.target.checked)}
                     className="rounded border-gray-300 dark:border-gray-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">前置可见后可见</span>
+                  <span className="text-gray-700 dark:text-gray-300">{t('editor.visibleAfterVisible')}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -844,7 +839,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     onChange={(e) => handleChange('hide_dependency_lines', e.target.checked)}
                     className="rounded border-gray-300 dark:border-gray-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">隐藏依赖线</span>
+                  <span className="text-gray-700 dark:text-gray-300">{t('editor.hideDependencyLines')}</span>
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -853,7 +848,7 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
                     onChange={(e) => handleChange('hide_dependent_lines', e.target.checked)}
                     className="rounded border-gray-300 dark:border-gray-600"
                   />
-                  <span className="text-gray-700 dark:text-gray-300">隐藏被依赖线</span>
+                  <span className="text-gray-700 dark:text-gray-300">{t('editor.hideDependentLines')}</span>
                 </label>
               </div>
             </div>
@@ -867,13 +862,13 @@ export function QuestEditor({ quest, onClose, onSave }: QuestEditorProps) {
           onClick={handleSave}
           className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded"
         >
-          保存
+          {t('common.save')}
         </button>
         <button
           onClick={onClose}
           className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-medium py-2 px-4 rounded"
         >
-          取消
+          {t('common.cancel')}
         </button>
       </div>
     </div>

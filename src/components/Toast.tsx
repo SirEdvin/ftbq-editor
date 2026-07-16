@@ -56,6 +56,7 @@ export function Toast({ message, type = 'info', duration = 3000, onClose }: Toas
 
   return (
     <div
+      role={type === 'error' ? 'alert' : 'status'}
       className={`
         ${typeStyles[type]}
         border rounded-md shadow-md
