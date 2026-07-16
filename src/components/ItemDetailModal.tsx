@@ -1,4 +1,5 @@
 import { PixelImage } from './PixelImage';
+import { useI18n } from '../i18n';
 
 export interface ItemDetailData {
   id: string;
@@ -27,6 +28,7 @@ export default function ItemDetailModal({
   onClose,
   showCloseButton = true,
 }: ItemDetailModalProps) {
+  const { t } = useI18n();
   return (
     <div
       className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
@@ -35,13 +37,17 @@ export default function ItemDetailModal({
       <div
         className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="item-detail-title"
       >
         {/* 模态窗口头部 */}
         <div className="flex justify-between items-center p-4 border-b border-gray-300 dark:border-gray-600 sticky top-0 bg-white dark:bg-gray-800">
-          <h3 className="text-lg font-bold text-gray-800 dark:text-white">物品详情</h3>
+          <h3 id="item-detail-title" className="text-lg font-bold text-gray-800 dark:text-white">{t('atlas.details')}</h3>
           {showCloseButton && (
             <button
               onClick={onClose}
+              aria-label={t('common.close')}
               className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white text-2xl leading-none"
             >
               ×
@@ -66,42 +72,42 @@ export default function ItemDetailModal({
           {/* 物品信息 */}
           <div className="space-y-3">
             <div>
-              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">物品名称</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.itemName')}</label>
               <p className="text-lg font-semibold text-gray-800 dark:text-white">{item.label}</p>
             </div>
 
             <div>
-              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">物品 ID</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.itemId')}</label>
               <code className="text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block mt-1">
                 {item.parsedId}
               </code>
             </div>
 
             <div>
-              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">完整 ID</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.fullId')}</label>
               <code className="text-sm text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block mt-1 break-all">
                 {item.id}
               </code>
             </div>
 
             <div>
-              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">命名空间</label>
+              <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.namespaceLabel')}</label>
               <p className="text-sm text-gray-700 dark:text-gray-300">
-                {item.parsedId.split(':')[0] || 'unknown'}
+                {item.parsedId.split(':')[0] || t('atlas.unknown')}
               </p>
             </div>
 
             {item.sourceJar && (
               <>
                 <div>
-                  <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">来源 JAR</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.sourceJar')}</label>
                   <p className="text-sm text-gray-700 dark:text-gray-300" title={item.sourceJar}>
                     {item.sourceJar}
                   </p>
                 </div>
 
                 <div>
-                  <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">贴图路径</label>
+                  <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.texturePath')}</label>
                   <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block mt-1 break-all">
                     {item.sourcePath}
                   </code>
@@ -109,7 +115,7 @@ export default function ItemDetailModal({
 
                 {item.textureJsonPath && (
                   <div>
-                    <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">纹理 JSON</label>
+                    <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.textureJson')}</label>
                     <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block mt-1 break-all">
                       {item.textureJsonPath}
                     </code>
@@ -119,13 +125,13 @@ export default function ItemDetailModal({
                 {item.jsonPath && (
                   <>
                     <div>
-                      <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">JSON 来源</label>
+                      <label className="text-xs text-gray-500 dark:text-gray-400 uppercase">{t('atlas.jsonSource')}</label>
                       <code className="text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded block mt-1 break-all">
                         {item.jsonPath}
                       </code>
                       {item.jsonKey && (
                         <code className="text-xs text-gray-500 dark:text-gray-500 block mt-1">
-                          键：{item.jsonKey}
+                          {t('atlas.key', { key: item.jsonKey })}
                         </code>
                       )}
                     </div>
@@ -142,7 +148,7 @@ export default function ItemDetailModal({
             onClick={onClose}
             className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium"
           >
-            关闭
+            {t('common.close')}
           </button>
         </div>
       </div>

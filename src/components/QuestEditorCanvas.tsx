@@ -23,14 +23,16 @@ import QuestNode from './QuestNode';
 import CustomEdge from './CustomEdge';
 import {useItemAtlas} from '../context/ItemAtlasContext';
 import {parseItemId} from '../utils/itemAtlas';
+import {useI18n} from '../i18n';
 
 // 原点标记节点组件
 function OriginMarkerNode() {
+  const {t} = useI18n();
   return (
     <div
       className="w-3 h-3 bg-red-500 rounded-full border-2 border-white shadow-lg pointer-events-none"
       style={{transform: 'translate(-50%, -50%)'}}
-      title="原点 (0,0)"
+      title={t('canvas.origin')}
     />
   );
 }
@@ -72,7 +74,8 @@ function QuestEditorCanvas({
                              onQuestSelect,
                              onPositionChange,
                              chapterDefaultShape,
-                           }: QuestEditorCanvasProps) {
+                            }: QuestEditorCanvasProps) {
+  const {t} = useI18n();
   const reactFlowWrapper = useRef<HTMLDivElement>(null);
   const {itemMap} = useItemAtlas();
   const {screenToFlowPosition, fitView} = useReactFlow();
@@ -530,9 +533,9 @@ function QuestEditorCanvas({
         {/* 工具信息面板 - 右上角 */}
         <Panel position="top-right" className="bg-white/80 dark:bg-gray-800/80 p-2 rounded shadow text-xs m-2">
           <div className="text-gray-700 dark:text-gray-300">
-            <p>🖱️ 左键点击节点 - 查看/编辑任务</p>
-            <p>🖱️ 拖拽节点 - 移动位置 (吸附 0.5 单位网格)</p>
-            <p>🔍 滚轮 - 缩放视图</p>
+            <p>🖱️ {t('canvas.clickHelp')}</p>
+            <p>🖱️ {t('canvas.dragHelp')}</p>
+            <p>🔍 {t('canvas.zoomHelp')}</p>
           </div>
         </Panel>
 

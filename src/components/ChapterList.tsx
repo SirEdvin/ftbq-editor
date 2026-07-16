@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import Chevron from './icons/Chevron';
 
 import { ChapterCollection, ChapterGroupData, ChapterFile } from '../types';
+import { useI18n } from '../i18n';
 
 interface ChapterListProps {
   collections: ChapterCollection[];
@@ -28,6 +29,7 @@ export const ChapterList: React.FC<ChapterListProps> = ({
   onChapterDelete,
   onClose,
 }) => {
+  const { t } = useI18n();
   // 展开/折叠状态 - key 为集合 ID 或分组 ID
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
 
@@ -153,11 +155,11 @@ export const ChapterList: React.FC<ChapterListProps> = ({
         if (ungroupedChapters.length > 0) {
           result.push({
             type: 'group',
-            group: { id: '__ungrouped__', title: '未分组', chapters: ungroupedChapters },
+            group: { id: '__ungrouped__', title: t('chapters.ungrouped'), chapters: ungroupedChapters },
             collection,
             chapters: ungroupedChapters,
             id: `${collection.id}__ungrouped__`,
-            title: '未分组',
+            title: t('chapters.ungrouped'),
             parentId: collection.id,
             startGlobalIndex: 0,
           });
@@ -183,7 +185,7 @@ export const ChapterList: React.FC<ChapterListProps> = ({
     });
 
     return { groupedData: result, chapterGlobalIndexMap: chapterIndexMap };
-  }, [collections]);
+  }, [collections, t]);
 
   // 渲染章节项
   const renderChapter = (chapter: ChapterFile, collectionId: string) => {
@@ -218,7 +220,8 @@ export const ChapterList: React.FC<ChapterListProps> = ({
               ? 'hover:bg-red-600 hover:text-white'
               : 'hover:bg-red-500 hover:text-white'
           }`}
-          title="删除章节"
+          title={t('chapters.deleteTitle')}
+          aria-label={t('chapters.deleteTitle')}
         >
           🗑️
         </button>
@@ -233,11 +236,12 @@ export const ChapterList: React.FC<ChapterListProps> = ({
         <div className="flex justify-between items-center">
           <div className="flex-1 min-w-0">
             <h3 className="text-sm font-semibold text-gray-800 dark:text-white">
-              章节列表 ({collections.reduce((sum, c) => sum + c.chapters.length, 0)})
+              {t('chapters.list', { count: collections.reduce((sum, c) => sum + c.chapters.length, 0) })}
             </h3>
           </div>
           <button
             onClick={onClose}
+            aria-label={t('common.close')}
             className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white ml-2"
           >
             ✕
@@ -345,7 +349,7 @@ export const ChapterList: React.FC<ChapterListProps> = ({
 
         {groupedData.length === 0 && (
           <div className="text-center py-8 text-gray-500 dark:text-gray-400 text-sm">
-            暂无章节
+            {t('chapters.empty')}
           </div>
         )}
       </div>

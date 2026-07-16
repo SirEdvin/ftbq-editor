@@ -4,6 +4,7 @@
  */
 
 import { parse, stringify } from 'ftbq-nbt';
+import { getLocale, translate } from '../i18n';
 
 /**
  * 解析 SNBT 字符串为 JavaScript 对象
@@ -19,7 +20,7 @@ export function parseSNBT(snbt: string): any {
     return parse(snbt, { skipComma: true });
   } catch (error) {
     console.error('Failed to parse SNBT:', error);
-    throw new Error(`SNBT 解析失败：${error}`);
+    throw new Error(translate(getLocale(), 'errors.snbtParse', { error: String(error) }));
   }
 }
 
@@ -31,7 +32,7 @@ export function encodeSNBT(data: any): string {
     return stringify(data);
   } catch (error) {
     console.error('Failed to encode SNBT:', error);
-    throw new Error(`SNBT 编码失败：${error}`);
+    throw new Error(translate(getLocale(), 'errors.snbtEncode', { error: String(error) }));
   }
 }
 
@@ -149,7 +150,7 @@ export async function validateFTBQFolder(files: FileList): Promise<FolderValidat
   if (!hasChaptersFolder && chapterFiles.length === 0) {
     return {
       valid: false,
-      error: '缺少 chapters 文件夹或该文件夹下没有 .snbt 文件。请确保选择的文件夹中包含 chapters/ 目录。',
+      error: translate(getLocale(), 'errors.missingChapters'),
       chapterFiles: [],
     };
   }
@@ -157,7 +158,7 @@ export async function validateFTBQFolder(files: FileList): Promise<FolderValidat
   if (!dataFile) {
     return {
       valid: false,
-      error: '缺少根目录下的 data.snbt 文件（任务书全局配置）。请确保 data.snbt 位于文件夹根目录。',
+      error: translate(getLocale(), 'errors.missingData'),
       chapterFiles: [],
     };
   }
@@ -165,7 +166,7 @@ export async function validateFTBQFolder(files: FileList): Promise<FolderValidat
   if (!chapterGroupsFile) {
     return {
       valid: false,
-      error: '缺少根目录下的 chapter_groups.snbt 文件（章节分组配置）。请确保 chapter_groups.snbt 位于文件夹根目录。',
+      error: translate(getLocale(), 'errors.missingChapterGroups'),
       chapterFiles: [],
     };
   }
@@ -201,7 +202,7 @@ export async function importFTBQFolder(
   if (!validation.valid) {
     return {
       success: false,
-      error: validation.error ?? 'Unknown error',
+      error: validation.error ?? translate(getLocale(), 'common.unknownError'),
       chapters: [],
       successCount: 0,
       failCount: 0,

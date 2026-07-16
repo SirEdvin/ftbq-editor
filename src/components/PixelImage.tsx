@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
 import { detectAnimationFromImage, type AnimationInfo } from '../utils/itemAtlas';
+import { useI18n } from '../i18n';
 
 export interface PixelImageProps {
   src: string;
@@ -36,6 +37,7 @@ export default function PixelImage({
   onError,
   onLoad,
 }: PixelImageProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [animationInfo, setAnimationInfo] = useState<AnimationInfo | null>(null);
@@ -166,7 +168,7 @@ export default function PixelImage({
         className={`flex items-center justify-center bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 ${className}`}
         style={{ width: displaySize().width, height: displaySize().height }}
       >
-        <span className="text-xs">图片加载失败</span>
+        <span className="text-xs">{t('image.failed')}</span>
       </div>
     );
   }
@@ -178,7 +180,7 @@ export default function PixelImage({
         className={`flex items-center justify-center bg-gray-100 dark:bg-gray-800 animate-pulse ${className}`}
         style={{ width: displaySize().width, height: displaySize().height }}
       >
-        <span className="text-xs text-gray-400">加载中...</span>
+        <span className="text-xs text-gray-400">{t('common.loading')}</span>
       </div>
     );
   }

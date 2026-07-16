@@ -2,6 +2,14 @@
 
 纯前端的 FTB Quests 可视化编辑器
 
+A browser-based visual editor for FTB Quests with English and Simplified Chinese (`zh-CN`) UI support.
+
+## Language / 语言
+
+English is used on the first visit. Use the compact language selector in the top toolbar to switch between **English** and **简体中文**. The selection is saved in `localStorage`, restored on later visits, and reflected in the page's `lang` attribute.
+
+首次访问默认使用英语。可通过顶部工具栏中的语言选择器在 **English** 和 **简体中文** 之间切换。选择结果会保存在 `localStorage` 中，并在后续访问时恢复，同时更新页面的 `lang` 属性。
+
 本项目基于 [jmoiron/qbedit](https://github.com/jmoiron/qbedit) 灵感而生
 
 ## 功能特性
@@ -27,6 +35,9 @@ npm run dev
 
 # 构建生产版本
 npm run build
+
+# 运行自动化测试
+npm test
 ```
 
 ## 项目结构

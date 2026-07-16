@@ -6,6 +6,7 @@ import { parseItemId } from '../utils/itemAtlas';
 import { getShapeAssets } from '../utils/shapeAssets';
 import themeColors from '../utils/themeColors';
 import PixelImage from './PixelImage';
+import { useI18n } from '../i18n';
 
 interface QuestNodeProps {
   id: string;
@@ -20,6 +21,7 @@ interface QuestNodeProps {
  * 节点位置由 QuestEditorCanvas 从游戏中心坐标转换为左上角坐标
  */
 function QuestNode({ data, id, selected }: QuestNodeProps): JSX.Element {
+  const { t } = useI18n();
   const { quest } = data;
   const { itemMap, itemNames } = useItemAtlas();
   const [isHovered, setIsHovered] = useState(false);
@@ -103,7 +105,7 @@ function QuestNode({ data, id, selected }: QuestNodeProps): JSX.Element {
 
       // 3. checkmark 任务
       if (task.type === 'checkmark') {
-        return 'Checkmark';
+        return t('type.checkmark');
       }
     }
     return undefined;
@@ -161,7 +163,7 @@ function QuestNode({ data, id, selected }: QuestNodeProps): JSX.Element {
   // 4. 物品 ID / dimension ID
   // 5. checkmark 任务显示 "Checkmark"
   // 6. "Untitled"
-  const displayLabel = quest.title || findLabelFromTasks() || 'Untitled';
+  const displayLabel = quest.title || findLabelFromTasks() || t('quest.untitled');
 
   // 判断是否为微型节点（size <= 0.25）
   const isTinyNode = size <= 0.25;
@@ -176,21 +178,21 @@ function QuestNode({ data, id, selected }: QuestNodeProps): JSX.Element {
       return {
         baseOpacity: 0.25,
         type: 'invisible',
-        label: '不可见任务',
+        label: t('quest.invisible'),
       };
     }
     if (quest.hide_until_deps_complete) {
       return {
         baseOpacity: 0.5,
         type: 'hide_until_deps_complete',
-        label: '前置任务完成后可见',
+        label: t('quest.visibleAfterComplete'),
       };
     }
     if (quest.hide_until_deps_visible) {
       return {
         baseOpacity: 0.5,
         type: 'hide_until_deps_visible',
-        label: '前置任务可见后可见',
+        label: t('quest.visibleAfterVisible'),
       };
     }
     return { baseOpacity: 1, type: 'normal', label: null };
@@ -316,7 +318,7 @@ function QuestNode({ data, id, selected }: QuestNodeProps): JSX.Element {
             {iconUrl ? (
               <PixelImage
                 src={iconUrl}
-                alt="quest icon"
+                alt={t('quest.iconAlt')}
                 size="100%"
                 className="object-cover w-full h-full"
                 onError={() => {}}
